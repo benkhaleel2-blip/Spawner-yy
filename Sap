@@ -1,0 +1,144 @@
+-- PetSpawner.lua
+-- This script represents the logic for a Pet Spawner, similar to the React component.
+-- It would be used in a game engine environment to control the spawning of pets.
+
+local PetSpawner = {}
+PetSpawner.__index = PetSpawner
+
+--[[
+    Configuration & State
+    This table holds the current settings and state for the spawner.
+    In a real game, this data would be manipulated by a UI.
+]]
+function PetSpawner.new()
+    local self = setmetatable({}, PetSpawner)
+
+    -- Configuration that the player would set via the UI
+    self.config = {
+        selectedPet = "Badger", -- Default value
+        petWeight = 1,
+        petAge = 1
+    }
+
+    -- State variables to track current actions
+    self.isSpawning = false
+    self.isSpinning = false
+    
+    return self
+end
+
+
+--[[
+    A list of available pets. In a real game, this might come 
+    from a shared module or a game service.
+]]
+local PET_OPTIONS = {
+    "Badger", "Bee", "Black Bunny", "Blue Jay", "Bunny", "Cat", "Chicken", 
+    "Chipmunk", "Crab", "Deer", "Dog", "Flamingo", "Golden Lab", "Gray Mouse", 
+    "Honey Bee", "Humming Bird", "Monkey", "Orange Tabby", "Pig", "Robin", 
+    "Rooster", "Sea Turtle", "Seagull", "Seal", "Spotted Deer", "Starfish", 
+    "Toucan", "Tree Frog", "Wasp"
+}
+
+
+--[[
+    @function setConfig
+    @param configTable (table): A table with petName, weight, and age.
+    Updates the spawner's configuration. This function would be called
+    when a player changes a value in the UI.
+]]
+function PetSpawner:setConfig(configTable)
+    if configTable.petName then
+        -- You would add validation here to ensure it's a valid pet
+        self.config.selectedPet = configTable.petName
+    end
+    if configTable.weight then
+        self.config.petWeight = math.max(1, configTable.weight)
+    end
+    if configTable.age then
+        self.config.petAge = math.max(1, configTable.age)
+    end
+    
+    print(string.format("PetSpawner config updated: Pet=%s, Weight=%d, Age=%d", 
+        self.config.selectedPet, self.config.petWeight, self.config.petAge))
+end
+
+
+--[[
+    @function spawn
+    Initiates the pet spawning process. This would be called when the 
+    player clicks the 'Spawn' button.
+]]
+function PetSpawner:spawn()
+    if self.isSpawning or self.isSpinning then
+        warn("Cannot spawn: An action is already in progress.")
+        return
+    end
+
+    self.isSpawning = true
+    print("Spawning a " .. self.config.selectedPet .. "...")
+
+    -- ================================================================
+    -- == GAME LOGIC: This is where you would create the pet object. ==
+    -- Example for a Roblox-like engine:
+    -- 
+    -- local petModel = game.ReplicatedStorage.Pets[self.config.selectedPet]:Clone()
+    -- petModel:SetAttribute("Weight", self.config.petWeight)
+    -- petModel:SetAttribute("Age", self.config.petAge)
+    -- petModel.Parent = workspace
+    -- petModel:MakeJoints()
+    -- petModel:MoveTo(self.spawnerObject.Position + Vector3.new(0, 5, 0))
+    -- ================================================================
+
+    -- Simulate the action duration. Game engines have their own ways of handling delays
+    -- without freezing the game (e.g., using coroutines or a task scheduler).
+    -- For example, in Roblox, you would use:
+    -- task.delay(1.5, function()
+    --     self.isSpawning = false
+    --     print("Spawn complete!")
+    --     -- Here you would signal the UI to reset the progress bar.
+    -- end)
+    
+    print("Spawn action initiated. Will complete in 1.5 seconds.")
+end
+
+
+--[[
+    @function spin
+    Initiates the "spin" action. This could be for a gacha/lootbox mechanic.
+]]
+function PetSpawner:spin()
+    if self.isSpawning or self.isSpinning then
+        warn("Cannot spin: An action is already in progress.")
+        return
+    end
+
+    self.isSpinning = true
+    print("Spinning...")
+
+    -- Simulate the delay similar to the spawn function.
+    -- task.delay(1.5, function()
+    --     self.isSpinning = false
+    --     print("Spin complete!")
+    -- end)
+    
+    print("Spin action initiated. Will complete in 1.5 seconds.")
+end
+
+--------------------------------------------------------------------
+-- Example Usage:
+--------------------------------------------------------------------
+
+-- In your game, you would create an instance of the spawner
+local mySpawner = PetSpawner.new()
+
+-- The player interacts with the UI, which calls this function
+mySpawner:setConfig({ petName = "Cat", weight = 5, age = 2 })
+
+-- The player clicks the 'Spawn' button in the UI
+mySpawner:spawn()
+
+-- The player tries to click the 'Spin' button immediately after
+mySpawner:spin() -- This will print the "action in progress" warning.
+
+return PetSpawner
